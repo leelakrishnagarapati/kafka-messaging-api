@@ -107,6 +107,22 @@ src/Consumer.Worker
   Data/                               DbContext, entity, IMessageStore, migrations
   DatabaseMigrator.cs                 Applies migrations before consuming
   Kafka/KafkaOptions.cs               Strongly-typed Kafka configuration
+src/Tests
+  Publisher.Api.Tests                 Controller and middleware tests
+  Consumer.Worker.Tests               Message handler and store tests
 ```
 
 All collaborators are injected through the built-in DI container; Kafka and database configuration is bound from configuration and kept out of the business logic.
+
+## Run the unit tests
+
+```powershell
+dotnet test KafkaMessaging.slnx
+```
+
+The tests live in [`src/Tests`](src/Tests) (xUnit, NSubstitute, EF Core InMemory) and need neither Kafka nor SQL Server.
+
+- **Publisher.Api.Tests** - `MessagesController` (202 on success, 400 for blank sender or content, 503 when Kafka fails) and `GlobalExceptionMiddleware` (500 without leaking details, client-abort handling).
+- **Consumer.Worker.Tests** - `MessageHandler` (valid, duplicate, invalid JSON, store failure) and `SqlMessageStore` (saves all fields, same `MessageId` stored once).
+
+The InMemory database does not enforce the unique index, so the SQL unique-violation path is not covered by unit tests; it needs a real SQL Server.

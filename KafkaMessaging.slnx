@@ -3,4 +3,8 @@
     <Project Path="src/Consumer.Worker/Consumer.Worker.csproj" />
     <Project Path="src/Publisher.Api/Publisher.Api.csproj" />
   </Folder>
+  <Folder Name="/src/Tests/">
+    <Project Path="src/Tests/Consumer.Worker.Tests/Consumer.Worker.Tests.csproj" />
+    <Project Path="src/Tests/Publisher.Api.Tests/Publisher.Api.Tests.csproj" />
+  </Folder>
 </Solution>
