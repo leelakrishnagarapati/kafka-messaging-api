@@ -1,6 +1,6 @@
-using Consumer.Worker.Kafka;
+using Consumer.Services.Kafka;
 
-namespace Consumer.Worker.Data;
+namespace Consumer.Services.Data;
 
 public interface IMessageStore
 {

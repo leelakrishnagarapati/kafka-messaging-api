@@ -5,10 +5,10 @@ Two independent .NET 10 applications connected through Apache Kafka.
 | App | Type | Role |
 |---|---|---|
 | [`src/Publisher.Api`](src/Publisher.Api) | ASP.NET Core Web API | Validates a message and publishes it to a Kafka topic |
-| [`src/Consumer.Worker`](src/Consumer.Worker) | .NET Worker Service | Consumes the topic and stores messages in SQL Server |
+| [`src/Consumer.Services`](src/Consumer.Services) | .NET Worker Service | Consumes the topic and stores messages in SQL Server |
 
 ```
-Client -> POST /api/messages -> Publisher.Api -> Kafka topic "messages" -> Consumer.Worker -> SQL Server (KafkaMessages table)
+Client -> POST /api/messages -> Publisher.Api -> Kafka topic "messages" -> Consumer.Services -> SQL Server (KafkaMessages table)
 ```
 
 ## Prerequisites
@@ -29,7 +29,7 @@ Client -> POST /api/messages -> Publisher.Api -> Kafka topic "messages" -> Consu
 2. **Configuration** lives in each project's `appsettings.json` (section `Kafka`, plus `ConnectionStrings:MessagesDb` in the consumer). Nothing is hardcoded in C#. The default LocalDB connection string uses Windows authentication, so it contains no password. For a SQL login, never commit the password; override it with user secrets or an environment variable:
 
    ```powershell
-   dotnet user-secrets set "ConnectionStrings:MessagesDb" "<connection string>" --project src\Consumer.Worker
+   dotnet user-secrets set "ConnectionStrings:MessagesDb" "<connection string>" --project src\Consumer.Services
    # or
    $env:ConnectionStrings__MessagesDb = "<connection string>"
    ```
@@ -39,8 +39,8 @@ Client -> POST /api/messages -> Publisher.Api -> Kafka topic "messages" -> Consu
 3. **Create the database schema** (one-time; the consumer also applies pending migrations on startup):
 
    ```powershell
-   dotnet ef migrations add InitialCreate --project src\Consumer.Worker --output-dir Data\Migrations
-   dotnet ef database update --project src\Consumer.Worker
+   dotnet ef migrations add InitialCreate --project src\Consumer.Services --output-dir Data\Migrations
+   dotnet ef database update --project src\Consumer.Services
    ```
 
    Once `InitialCreate` exists, only run the `migrations add` step again after changing the model.
@@ -50,7 +50,7 @@ Client -> POST /api/messages -> Publisher.Api -> Kafka topic "messages" -> Consu
 In two terminals:
 
 ```powershell
-dotnet run --project src\Consumer.Worker
+dotnet run --project src\Consumer.Services
 dotnet run --project src\Publisher.Api --launch-profile https
 ```
 
@@ -86,7 +86,7 @@ At-least-once delivery means a message can be consumed more than once (crash bet
 
 1. The Publisher assigns each message a unique `MessageId` (GUID) inside the payload.
 2. The `KafkaMessages` table has a **unique index on `MessageId`**.
-3. [`SqlMessageStore`](src/Consumer.Worker/Data/SqlMessageStore.cs) first checks whether the id exists, and also treats a unique-constraint violation (SQL error 2601/2627) as "already stored". The index is the real guarantee when two consumers race.
+3. [`SqlMessageStore`](src/Consumer.Services/Data/SqlMessageStore.cs) first checks whether the id exists, and also treats a unique-constraint violation (SQL error 2601/2627) as "already stored". The index is the real guarantee when two consumers race.
 
 A redelivered message is logged as a duplicate, not inserted twice, and its offset is still committed.
 
@@ -101,7 +101,7 @@ src/Publisher.Api
   Models/                             Request DTO, message envelope, response
   Services/KafkaTopicInitializer.cs   Creates the topic on startup
   Services/KafkaMessagePublisher.cs   Kafka producer (IMessagePublisher)
-src/Consumer.Worker
+src/Consumer.Services
   MessageConsumerService.cs           Consume loop and offset commits
   MessageHandler.cs                   Deserialize and delegate to the store
   Data/                               DbContext, entity, IMessageStore, migrations
@@ -109,7 +109,7 @@ src/Consumer.Worker
   Kafka/KafkaOptions.cs               Strongly-typed Kafka configuration
 src/Tests
   Publisher.Api.Tests                 Controller and middleware tests
-  Consumer.Worker.Tests               Message handler and store tests
+  Consumer.Services.Tests               Message handler and store tests
 ```
 
 All collaborators are injected through the built-in DI container; Kafka and database configuration is bound from configuration and kept out of the business logic.
@@ -123,6 +123,6 @@ dotnet test KafkaMessaging.slnx
 The tests live in [`src/Tests`](src/Tests) (xUnit, NSubstitute, EF Core InMemory) and need neither Kafka nor SQL Server.
 
 - **Publisher.Api.Tests** - `MessagesController` (202 on success, 400 for blank sender or content, 503 when Kafka fails) and `GlobalExceptionMiddleware` (500 without leaking details, client-abort handling).
-- **Consumer.Worker.Tests** - `MessageHandler` (valid, duplicate, invalid JSON, store failure) and `SqlMessageStore` (saves all fields, same `MessageId` stored once).
+- **Consumer.Services.Tests** - `MessageHandler` (valid, duplicate, invalid JSON, store failure) and `SqlMessageStore` (saves all fields, same `MessageId` stored once).
 
 The InMemory database does not enforce the unique index, so the SQL unique-violation path is not covered by unit tests; it needs a real SQL Server.

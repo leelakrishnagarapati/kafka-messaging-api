@@ -1,9 +1,9 @@
 using System.Text.Json;
 using Confluent.Kafka;
-using Consumer.Worker.Kafka;
+using Consumer.Services.Kafka;
 using Microsoft.Extensions.Options;
 
-namespace Consumer.Worker;
+namespace Consumer.Services;
 
 /// <summary>Owns the Kafka consume loop and offset commits; storage is delegated to <see cref="IMessageHandler"/>.</summary>
 public sealed class MessageConsumerService(

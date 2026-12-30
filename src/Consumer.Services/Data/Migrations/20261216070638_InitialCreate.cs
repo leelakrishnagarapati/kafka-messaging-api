@@ -1,9 +1,9 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace Consumer.Worker.Data.Migrations
+namespace Consumer.Services.Data.Migrations
 {
     /// <inheritdoc />
     public partial class InitialCreate : Migration

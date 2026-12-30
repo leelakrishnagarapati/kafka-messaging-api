@@ -1,6 +1,6 @@
-using Consumer.Worker;
-using Consumer.Worker.Data;
-using Consumer.Worker.Kafka;
+using Consumer.Services;
+using Consumer.Services.Data;
+using Consumer.Services.Kafka;
 using Microsoft.EntityFrameworkCore;
 
 var builder = Host.CreateApplicationBuilder(args);

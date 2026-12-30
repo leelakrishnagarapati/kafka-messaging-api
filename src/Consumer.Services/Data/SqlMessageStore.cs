@@ -1,8 +1,8 @@
-using Consumer.Worker.Kafka;
+using Consumer.Services.Kafka;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
-namespace Consumer.Worker.Data;
+namespace Consumer.Services.Data;
 
 public sealed class SqlMessageStore(MessagesDbContext db) : IMessageStore
 {

@@ -1,8 +1,8 @@
 using System.Text.Json;
-using Consumer.Worker.Data;
-using Consumer.Worker.Kafka;
+using Consumer.Services.Data;
+using Consumer.Services.Kafka;
 
-namespace Consumer.Worker;
+namespace Consumer.Services;
 
 public interface IMessageHandler
 {

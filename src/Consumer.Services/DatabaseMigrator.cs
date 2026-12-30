@@ -1,7 +1,7 @@
-using Consumer.Worker.Data;
+using Consumer.Services.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Consumer.Worker;
+namespace Consumer.Services;
 
 /// <summary>Applies pending migrations before the consumer starts (hosted services start in registration order).</summary>
 public sealed class DatabaseMigrator(IServiceScopeFactory scopeFactory, ILogger<DatabaseMigrator> logger) : IHostedService

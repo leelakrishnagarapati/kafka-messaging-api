@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Consumer.Worker.Kafka;
+namespace Consumer.Services.Kafka;
 
 public sealed class KafkaOptions
 {

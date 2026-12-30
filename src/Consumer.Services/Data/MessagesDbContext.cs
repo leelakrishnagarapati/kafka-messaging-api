@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace Consumer.Worker.Data;
+namespace Consumer.Services.Data;
 
 public sealed class StoredMessage
 {

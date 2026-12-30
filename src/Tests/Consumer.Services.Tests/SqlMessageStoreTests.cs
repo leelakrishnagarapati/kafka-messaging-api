@@ -1,8 +1,8 @@
-using Consumer.Worker.Data;
-using Consumer.Worker.Kafka;
+using Consumer.Services.Data;
+using Consumer.Services.Kafka;
 using Microsoft.EntityFrameworkCore;
 
-namespace Consumer.Worker.Tests;
+namespace Consumer.Services.Tests;
 
 public class SqlMessageStoreTests : IDisposable
 {

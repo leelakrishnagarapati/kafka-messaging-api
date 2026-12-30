@@ -11,7 +11,7 @@ public sealed class MessagesController(IMessagePublisher publisher, ILogger<Mess
 {
     /// <summary>Publishes a message to the Kafka topic.</summary>
     [HttpPost]
-    [ProducesResponseType(typeof(PublishResponse), StatusCodes.Status202Accepted)]
+    // [ProducesResponseType(typeof(PublishResponse), StatusCodes.Status202Accepted)]
     public async Task<IActionResult> Publish([FromBody] SendMessageRequest request, CancellationToken ct)
     {
         // [ApiController] has already rejected invalid models with a 400; this catches whitespace-only values.

@@ -1,10 +1,10 @@
 using System.Text.Json;
-using Consumer.Worker.Data;
-using Consumer.Worker.Kafka;
+using Consumer.Services.Data;
+using Consumer.Services.Kafka;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 
-namespace Consumer.Worker.Tests;
+namespace Consumer.Services.Tests;
 
 public class MessageHandlerTests
 {
